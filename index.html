@@ -1784,11 +1784,17 @@ async function checkNewSeasons(force = false){
 
       if(prev){
         let msg = null, kind = 'info';
-        if(info.seasons > prev.seasons){
-          msg = `🎉 "${title}" — ${info.seasons}. sezon yayında!`; kind = 'season';
-        } else if(info.episodes > prev.episodes){
-          const le = info.last ? ` (S${info.last.s}B${info.last.e})` : '';
-          msg = `📺 "${title}" — yeni bölüm çıktı${le}`; kind = 'episode';
+        // Sadece gerçekten yayınlanmış (tarihi bugün veya geçmiş) bölümler sayılır.
+        // TMDB'deki number_of_seasons / number_of_episodes yayınlanmamışları da içerir.
+        const today = isoDay(new Date());
+        const airedNow  = (info.last && info.last.date && info.last.date <= today) ? info.last : null;
+        const airedPrev = prev.last || null;
+        const newSeason = airedNow && (!airedPrev || airedNow.s > airedPrev.s);
+        const newEp     = airedNow && airedPrev && airedNow.s === airedPrev.s && airedNow.e > airedPrev.e;
+        if(newSeason){
+          msg = `🎉 "${title}" — ${airedNow.s}. sezon yayında!`; kind = 'season';
+        } else if(newEp){
+          msg = `📺 "${title}" — yeni bölüm çıktı (S${airedNow.s}B${airedNow.e})`; kind = 'episode';
         } else if(info.next && (!prev.next || prev.next.date !== info.next.date)){
           msg = `🗓️ "${title}" — sıradaki bölüm ${fmtDate(info.next.date)} (S${info.next.s}B${info.next.e})`; kind = 'upcoming';
         }
