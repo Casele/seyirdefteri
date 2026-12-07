@@ -248,10 +248,20 @@ img{display:block}
 .recap-close{position:absolute;top:14px;right:14px;background:var(--s3);border:none;color:var(--t2);width:30px;height:30px;
   border-radius:50%;cursor:pointer;font-size:14px;line-height:1}
 .recap-close:hover{background:var(--s3);opacity:.8}
-.recap-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;text-align:center;margin-bottom:2px;
-  background:linear-gradient(100deg,var(--t1) 30%,var(--gold) 50%,var(--t1) 70%);background-size:220% 100%;
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:recapBlockIn .5s ease both, recapShine 2.6s linear .3s infinite}
+.recap-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;text-align:center;margin-bottom:2px;color:var(--t1);
+  animation:recapBlockIn .5s ease both}
+.recap-ttxt{background:linear-gradient(100deg,var(--t1) 30%,var(--gold) 50%,var(--t1) 70%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  animation:recapShine 2.6s linear .3s infinite}
+.rc-year-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.rc-card{background:var(--surface);border:1px solid var(--s3);border-radius:var(--r);padding:14px;box-shadow:var(--sh);cursor:pointer;text-align:left;color:var(--t1);font-family:inherit;transition:transform .15s,border-color .15s}
+.rc-card:hover{transform:translateY(-2px);border-color:var(--gold)}
+.rc-card.off{opacity:.38;cursor:default;pointer-events:none}
+.rc-card.now{border-color:var(--goldbr)}
+.rc-mon{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;margin-bottom:6px}
+.rc-num{font-size:26px;font-weight:800;color:var(--gold);line-height:1}
+.rc-sub{font-size:11px;color:var(--t3);margin-top:6px;line-height:1.5}
 @keyframes recapShine{0%{background-position:200% 0}100%{background-position:-40% 0}}
 .recap-headline{text-align:center;font-size:14px;font-weight:700;color:var(--gold);margin:2px 0 16px;
   opacity:0;animation:recapBlockIn .5s ease .55s both}
@@ -373,7 +383,7 @@ img{display:block}
           <button class="btn bghost" style="width:100%; justify-content:center; margin-bottom:8px; padding:9px" onclick="toggleNotifMenu();(()=>{const n=new Date();showRecap('year',n.getFullYear(),0);})()">🎉 Bu Yılın Özeti</button>
           <button class="btn bghost" style="width:100%; justify-content:center; margin-bottom:8px; padding:9px" onclick="syncTitles()">🌐 Başlıkları Güncelle (EN/TR)</button>
           <button class="btn bghost" style="width:100%; justify-content:center; margin-bottom:12px; padding:9px" onclick="clearAlerts()">🧹 Uyarıları Temizle</button>
-          <div style="font-size:11px; color:var(--t3); line-height:1.5;">“Devam” ve “İzleyeceğiz” listenizdeki diziler ile kişisel günlüğünüzde devam eden diziler takip edilir. Uygulama açıkken 3 saatte bir kontrol edilir.<br><br>Durum: <strong id="notifStatus" style="color:var(--t1)">Kapalı</strong></div>
+          <div style="font-size:11px; color:var(--t3); line-height:1.5;">“Devam” ve “İzleyeceğiz” listenizdeki diziler ile “İzledim” günlüğünüzdeki tüm diziler takip edilir (bitirdiğiniz dizilerde yalnızca yeni sezon haberi gelir). Uygulama açıkken 3 saatte bir kontrol edilir.<br><br>Durum: <strong id="notifStatus" style="color:var(--t1)">Kapalı</strong></div>
         </div>
       </div>
       
@@ -390,6 +400,7 @@ img{display:block}
     <button class="tab"    id="tab-suggest"   onclick="showTab('suggest',this)">💡 Öneriler <span class="bcount" id="cnt-suggest">0</span></button>
     <button class="tab"    id="tab-mylog"     onclick="showTab('mylog',this)">📓 İzledim <span class="bcount" id="cnt-mylog">0</span></button>
     <button class="tab"    id="tab-personal"  onclick="showTab('personal',this)">👤 Listem <span class="bcount" id="cnt-personal">0</span></button>
+    <button class="tab"    id="tab-recaps"   onclick="showTab('recaps',this)">📊 Özetler</button>
   </div>
 
   <div id="pane-search" class="wrap">
@@ -511,6 +522,18 @@ img{display:block}
     </div>
     <div style="position:relative;margin:0 0 12px"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--t3);pointer-events:none;line-height:1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span><input class="inp" style="padding-left:34px;width:100%;box-sizing:border-box" autocomplete="off" placeholder="Devam listesinde ara…" oninput="filterOngoing(this.value)"/></div>
     <div id="ongoingList"></div>
+  </div>
+
+  <div id="pane-recaps" style="display:none" class="wrap">
+    <div class="sechdr">
+      <div>
+        <div class="sectitle serif">Aylık &amp; Yıllık Özetler 📊</div>
+        <div class="seccnt" id="recapsSub">Geçmiş ayların izleme özetleri</div>
+      </div>
+      <div class="filter-row"><button class="btn bgold" id="recapYearBtn" onclick="showRecap('year', recapYear, 0)">🎉 Yıl Özeti</button></div>
+    </div>
+    <div class="rc-year-row" id="recapYears"></div>
+    <div class="rc-grid" id="recapGrid"></div>
   </div>
 
   <div id="pane-discover" style="display:none" class="wrap">
@@ -642,10 +665,40 @@ let watchedQ='', watchlistQ='', suggestQ='', mylogQ='', personalQ='', ongoingQ='
 let personalView = 'me';
 let personalFilter = 'all';
 
-const ALL_TABS = ['search','watched','watchlist','ongoing','discover','suggest','mylog','personal'];
+const ALL_TABS = ['search','watched','watchlist','ongoing','discover','suggest','mylog','personal','recaps'];
 
 function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+// ── [YAMA] Firebase dinleyici kaydı: kullanıcı değişince hepsi kapatılır ──
+const _fbListeners = [];
+function fbOn(path, cb){
+  const r = db.ref(path);
+  r.on('value', cb);
+  _fbListeners.push([r, cb]);
+}
+function fbOffAll(){
+  _fbListeners.splice(0).forEach(([r,cb])=>{ try{ r.off('value', cb); }catch(e){} });
+}
+// ── [YAMA] Veri dönemi: veritabanı elle onarıldığında eski yerel önbellekleri otomatik temizler ──
+function ensureEpoch(cb){
+  if(!db){ cb(); return; }
+  let called = false; const go = ()=>{ if(!called){ called = true; cb(); } };
+  const timer = setTimeout(go, 4000);
+  db.ref('meta/dataEpoch').once('value').then(snap=>{
+    clearTimeout(timer);
+    const ep = snap.val() || '';
+    if(ep && lsGet('cm_epoch') !== ep){
+      try{
+        (typeof USERS!=='undefined' ? USERS : []).forEach(u=>{
+          ['cm_mylog_','cm_personal_','cm_personal_tomb_'].forEach(p=>localStorage.removeItem(p+u.name));
+        });
+      }catch(e){}
+      lsSet('cm_epoch', ep);
+    }
+    go();
+  }).catch(()=>{ clearTimeout(timer); go(); });
+}
 
 function getPosterCache(){ return lsGet('cm_poster_cache') || {}; }
 function setPosterCache(cache){ lsSet('cm_poster_cache', cache); }
@@ -917,6 +970,7 @@ async function hydrateTitles(){
   if(!jobs.length){ _titleRuns = 0; return; }
 
   _titleBusy = true;
+  const _owner = user.name;
   const batch = jobs.slice(0,20);
   const log = getMyLog();
   let touchedLog = false, touchedPersonal = false, changed = 0;
@@ -969,8 +1023,10 @@ async function hydrateTitles(){
     await _sleep(130);
   }
 
-  if(touchedLog)      saveMyLog(log);
-  if(touchedPersonal) savePersonal();
+  if(user && user.name === _owner){            // [YAMA] bekleme sırasında kullanıcı değiştiyse yazma
+    if(touchedLog)      saveMyLog(log);
+    if(touchedPersonal) savePersonal();
+  }
   _titleBusy = false;
 
   if(changed){ rerenderActive(); cleanPersonalOverlap(); }
@@ -1099,6 +1155,14 @@ function cleanPersonalOverlap(){
     if(hit) gone.push(k);
   });
   if(!gone.length) return;
+  // [YAMA] Toplu silme koruması: 10'dan fazla kayıt silinecekse onay iste
+  if(gone.length > 10){
+    if(window._overlapDeclined) return;
+    const names = gone.slice(0,8).map(k=>personalLib[k].title||k).join(', ');
+    if(!confirm(gone.length+' yapım izlendi sayıldığı için Listem’den çıkarılacak:\n'+names+(gone.length>8?' …':'')+'\n\nOnaylıyor musun? (İptal edersen bu oturumda dokunulmaz)')){
+      window._overlapDeclined = true; return;
+    }
+  }
   const backup = {}; gone.forEach(k=>{ backup[k] = personalLib[k]; delete personalLib[k]; });
   tombAdd(gone);
   savePersonal();
@@ -1319,6 +1383,8 @@ function selectUser(name, silent){
 function switchUser(){
   try{ db?.ref('sharedLib').off(); db?.ref('suggestions').off(); db?.ref('.info/connected').off(); }catch(e){}
   if(user) try{ db?.ref('userLogs/'+user.name).off(); }catch(e){}
+  fbOffAll();                                   // [YAMA] kişisel liste + partner dinleyicileri de kapanır
+  clearInterval(window._seasonTimer);
 
   sharedLib = {}; suggestions = []; personalLib = {}; partnerLog = {};
   user = null; currentItem = null; currentDest = ''; currentRating = 0;
@@ -1340,6 +1406,10 @@ function switchUser(){
 
 function startApp(){
   document.getElementById('mainApp').style.display = 'block';
+  ensureEpoch(()=>{ if(user) _startApp(); });
+}
+function _startApp(){
+  document.getElementById('mainApp').style.display = 'block';
   showTab('search', document.getElementById('tab-search'));
   personalLib = lsGet('cm_personal_'+user.name) || {};
   
@@ -1351,27 +1421,29 @@ function startApp(){
     return;
   }
 
-  db.ref('.info/connected').on('value', snap => {
+  fbOn('.info/connected', snap => {
     const on = snap.val()===true;
     document.getElementById('syncDot').style.background = on ? 'var(--green)' : 'var(--rose)';
     document.getElementById('syncLbl').textContent = on ? 'Canlı sync' : 'Bağlanıyor…';
   });
 
-  db.ref('sharedLib').on('value', snap => {
+  fbOn('sharedLib', snap => {
     sharedLib = snap.val() || {};
     updateCounts();
     rerenderActive();
     refreshSearchBadges();
   });
 
-  db.ref('suggestions').on('value', snap => {
+  fbOn('suggestions', snap => {
     suggestions = Object.values(snap.val() || {});
     updateCounts();
     if(activeTab()==='suggest') renderSuggestions();
   });
 
   const p = partner();
-  db.ref('userPersonal/'+user.name).on('value', snap => {
+  const _me = user.name;
+  fbOn('userPersonal/'+_me, snap => {
+    if(!user || user.name !== _me) return;      // [YAMA] başka kullanıcının verisi bu oturuma yazılmasın
     const fbPersonal = snap.val() || {};
     if(Object.keys(fbPersonal).length > 0){
       const localPersonal = lsGet('cm_personal_'+user.name) || {};
@@ -1389,13 +1461,15 @@ function startApp(){
   });
 
   if(p){
-    db.ref('userPersonal/'+p.name).on('value', snap => {
+    fbOn('userPersonal/'+p.name, snap => {
+      if(!user || user.name !== _me) return;
       partnerPersonal = snap.val() || {};
       refreshSearchBadges && refreshSearchBadges();
     });
   }
 
-  db.ref('userLogs/'+user.name).on('value', snap => {
+  fbOn('userLogs/'+_me, snap => {
+    if(!user || user.name !== _me) return;      // [YAMA]
     const fbLog = snap.val() || {};
     if(Object.keys(fbLog).length > 0){
       const localLog = lsGet('cm_mylog_'+user.name) || {};
@@ -1408,7 +1482,8 @@ function startApp(){
   });
 
   if(p){
-    db.ref('userLogs/'+p.name).on('value', snap => {
+    fbOn('userLogs/'+p.name, snap => {
+      if(!user || user.name !== _me) return;
       partnerLog = snap.val() || {};
       updateCounts();
       if(activeTab()==='mylog') renderMyLog();
@@ -1416,9 +1491,15 @@ function startApp(){
     });
   }
 
-  const myL = lsGet('cm_mylog_'+user.name);
+  // [YAMA] Yerel kayıt Firebase'in üzerine yazılmaz; yalnızca Firebase'de olmayan kayıtlar eklenir
+  const myL = lsGet('cm_mylog_'+_me);
   if(myL && Object.keys(myL).length > 0){
-    db.ref('userLogs/'+user.name).set(myL).catch(()=>{});
+    db.ref('userLogs/'+_me).once('value').then(s=>{
+      if(!user || user.name !== _me) return;
+      const fb = s.val() || {}, miss = {};
+      Object.keys(myL).forEach(k=>{ if(!(k in fb)) miss[k] = myL[k]; });
+      if(Object.keys(miss).length) db.ref('userLogs/'+_me).update(miss).catch(()=>{});
+    }).catch(()=>{});
   }
 
   setTimeout(fetchMissingPosters, 3000);
@@ -1427,7 +1508,8 @@ function startApp(){
   setTimeout(cleanPersonalOverlap, 7000);
   setTimeout(refreshShowInfoSilently, 8000);
   setTimeout(()=>checkNewSeasons(false), 45000);
-  setInterval(()=>checkNewSeasons(false), 3*60*60*1000);
+  clearInterval(window._seasonTimer);
+  window._seasonTimer = setInterval(()=>checkNewSeasons(false), 3*60*60*1000);
   
   setTimeout(()=>{
     const p = partner();
@@ -1493,6 +1575,19 @@ function clearAlerts(){ saveAlerts([]); showToast('🧹 Uyarılar temizlendi'); 
 // ════════════════════════════════════════════════════════════════
 const TR_MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 
+function monthKey(ts){ const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+// Bir kayıtta (bölüm güncelleme / bitirme) o ayı "izlenen ay" olarak işaretler
+function touchActivity(entry, ts){
+  entry.actMonths = Object.assign({}, entry.actMonths||{});
+  entry.actMonths[monthKey(ts||Date.now())] = 1;
+}
+// Kayıt bu dönemde izlendi sayılır mı? (tarih damgası VEYA o ayda bölüm güncellemesi)
+function activeInPeriod(e, type, y, m, ts){
+  const [start, end] = periodRange(type, y, m);
+  if(ts >= start && ts < end) return true;
+  const pref = type==='month' ? y+'-'+String(m+1).padStart(2,'0') : y+'-';
+  return Object.keys(e.actMonths||{}).some(k => type==='month' ? k===pref : k.startsWith(pref));
+}
 function periodRange(type, y, m){
   if(type==='month') return [ new Date(y, m, 1).getTime(), new Date(y, m+1, 1).getTime() ];
   return [ new Date(y, 0, 1).getTime(), new Date(y+1, 0, 1).getTime() ];
@@ -1516,16 +1611,18 @@ function computeRecap(type, y, m){
   const [start, end] = periodRange(type, y, m);
   const inRange = (ts) => ts >= start && ts < end;
 
+  // İzledik (bitenler) + Devam (şu an izlenenler: bölüm güncellendiği ay sayılır)
   const together = Object.values(sharedLib)
-    .filter(e => e.status==='watched' && inRange(e.watchedAt||e.addedAt||0))
+    .filter(e => (e.status==='watched' && activeInPeriod(e,type,y,m,e.watchedAt||e.addedAt||0))
+              || (e.status==='ongoing' && activeInPeriod(e,type,y,m,e.updatedAt||e.addedAt||0)))
     .map(e => ({ tv:!!e.tv, genres:extractGenres(e.raw), title:dispTitleText(e), rating:avgRatingOf(e) }));
 
   const mineRaw = Object.values(getMyLog())
-    .filter(e => inRange(e.loggedAt||0))
+    .filter(e => activeInPeriod(e,type,y,m,e.loggedAt||0))
     .map(e => ({ tv:!!e.tv, genres:extractGenres(e.raw), title:dispTitleText(e), rating:e.rating||0 }));
 
   const theirsRaw = Object.values(partnerLog||{})
-    .filter(e => inRange(e.loggedAt||0))
+    .filter(e => activeInPeriod(e,type,y,m,e.loggedAt||0))
     .map(e => ({ tv:!!e.tv, genres:extractGenres(e.raw), title:dispTitleText(e), rating:e.rating||0 }));
 
   const topOf = arr => arr.slice().sort((a,b)=>(b.rating||0)-(a.rating||0)).find(x=>x.rating>0) || null;
@@ -1641,7 +1738,8 @@ function closeRecap(){
 async function showRecap(type, y, m){
   await loadGenreNames();
   const d = computeRecap(type, y, m);
-  const title = type==='month' ? `📅 ${TR_MONTHS[m]} ${y} Özeti` : `🎉 ${y} Yılı Özeti`;
+  const emo = type==='month' ? '📅' : '🎉';
+  const ttxt = type==='month' ? `${TR_MONTHS[m]} ${y} Özeti` : `${y} Yılı Özeti`;
   const total = d.together.total + d.mine.total + d.theirs.total;
   const sub = total
     ? 'Bu dönemde toplam ' + total + ' izleme kaydı'
@@ -1655,7 +1753,7 @@ async function showRecap(type, y, m){
 
   const content = document.getElementById('recapContent');
   content.innerHTML = `
-    <div class="recap-title">${title}</div>
+    <div class="recap-title"><span class="recap-emo">${emo}</span> <span class="recap-ttxt">${ttxt}</span></div>
     <div class="recap-sub">${subHtml}</div>
     ${headline ? `<div class="recap-headline">${esc(headline)}</div>` : '<div style="margin-bottom:10px"></div>'}
     ${recapBlock('🤝','Beraber İzlediniz', d.together, 0)}
@@ -1665,6 +1763,46 @@ async function showRecap(type, y, m){
   `;
   openRecap();
   animateRecapIn(content, type==='year', total);
+}
+
+// ── Özetler sekmesi: geçmiş tüm ay ve yıl özetlerine erişim ──
+let recapYear = new Date().getFullYear();
+function recapYears(){
+  const now = new Date().getFullYear();
+  let min = now;
+  const upd = ts => { if(ts){ const y = new Date(ts).getFullYear(); if(y>=2000 && y<min) min = y; } };
+  Object.values(sharedLib).forEach(e=>{ upd(e.watchedAt); upd(e.addedAt); upd(e.updatedAt); });
+  Object.values(getMyLog()).forEach(e=>upd(e.loggedAt));
+  Object.values(partnerLog||{}).forEach(e=>upd(e.loggedAt));
+  const out = []; for(let y=now; y>=min; y--) out.push(y);
+  return out;
+}
+function setRecapYear(y){ recapYear = y; renderRecapArchive(); }
+function renderRecapArchive(){
+  const grid = document.getElementById('recapGrid');
+  if(!grid || !user) return;
+  const years = recapYears();
+  if(!years.includes(recapYear)) recapYear = years[0];
+  const now = new Date(), cy = now.getFullYear(), cm = now.getMonth();
+  const p = partner();
+  document.getElementById('recapYears').innerHTML = years.map(y=>
+    `<button class="pill ${y===recapYear?'on':''}" onclick="setRecapYear(${y})">${y}</button>`).join('');
+  grid.innerHTML = TR_MONTHS.map((name, m)=>{
+    if(recapYear>cy || (recapYear===cy && m>cm))
+      return `<div class="rc-card off"><div class="rc-mon">${name}</div><div class="rc-num">–</div></div>`;
+    const d = computeRecap('month', recapYear, m);
+    const total = d.together.total + d.mine.total + d.theirs.total;
+    const isNow = recapYear===cy && m===cm;
+    return `<button class="rc-card ${total?'':'off'} ${isNow?'now':''}" onclick="showRecap('month',${recapYear},${m})">
+      <div class="rc-mon">${name}${isNow?' · bu ay':''}</div>
+      <div class="rc-num">${total}</div>
+      <div class="rc-sub">🤝 ${d.together.total} · ${emoji(d.mine.name)} ${d.mine.total} · ${p?emoji(p.name):'👤'} ${d.theirs.total}</div>
+    </button>`;
+  }).join('');
+  const yd = computeRecap('year', recapYear, 0);
+  const yt = yd.together.total + yd.mine.total + yd.theirs.total;
+  document.getElementById('recapsSub').textContent = recapYear+' · toplam '+yt+' izleme kaydı';
+  document.getElementById('recapYearBtn').textContent = '🎉 '+recapYear+' Yıl Özeti';
 }
 
 // Ayın/yılın ilk günlerinde bir kez otomatik göster
@@ -1728,9 +1866,9 @@ function trackedShowIds(){
   });
   const log = getMyLog();
   Object.values(log).forEach(e=>{
-    if(e.tv && e.myStatus==='watching'){
+    if(e.tv){
       const id = e.tmdbId || (String(e.id||'').startsWith('lb_') ? null : e.id);
-      if(id && /^\d+$/.test(String(id)) && !out[id]) out[id] = { id:String(id), title: dispTitleText(e), where:'mylog' };
+      if(id && /^\d+$/.test(String(id)) && !out[id]) out[id] = { id:String(id), title: dispTitleText(e), where: e.myStatus==='done' ? 'mylog-done' : 'mylog' };
     }
   });
   return out;
@@ -1790,12 +1928,13 @@ async function checkNewSeasons(force = false){
         const airedNow  = (info.last && info.last.date && info.last.date <= today) ? info.last : null;
         const airedPrev = prev.last || null;
         const newSeason = airedNow && (!airedPrev || airedNow.s > airedPrev.s);
-        const newEp     = airedNow && airedPrev && airedNow.s === airedPrev.s && airedNow.e > airedPrev.e;
+        const quiet     = shows[id].where === 'mylog-done';   // bitirilen dizi: sadece yeni sezon haberi
+        const newEp     = !quiet && airedNow && airedPrev && airedNow.s === airedPrev.s && airedNow.e > airedPrev.e;
         if(newSeason){
           msg = `🎉 "${title}" — ${airedNow.s}. sezon yayında!`; kind = 'season';
         } else if(newEp){
           msg = `📺 "${title}" — yeni bölüm çıktı (S${airedNow.s}B${airedNow.e})`; kind = 'episode';
-        } else if(info.next && (!prev.next || prev.next.date !== info.next.date)){
+        } else if(info.next && (!prev.next || prev.next.date !== info.next.date) && (!quiet || info.next.s > (airedNow ? airedNow.s : 0))){
           msg = `🗓️ "${title}" — sıradaki bölüm ${fmtDate(info.next.date)} (S${info.next.s}B${info.next.e})`; kind = 'upcoming';
         }
         if(msg && pushAlert(id, title, msg, kind)){
@@ -1876,6 +2015,7 @@ function showTab(name, btn){
   if(name==='personal')  renderPersonal();
   if(name==='ongoing')   renderOngoing();
   if(name==='discover')  openDiscover();
+  if(name==='recaps')    renderRecapArchive();
 }
 
 function rerenderActive(){
@@ -1887,6 +2027,7 @@ function rerenderActive(){
   if(t==='personal')  renderPersonal();
   if(t==='mylog')     renderMyLog();
   if(t==='discover')  renderDiscover();
+  if(t==='recaps')    renderRecapArchive();
 }
 
 function updateHeader(){
@@ -2227,8 +2368,18 @@ function setMyLogFilter(f, btn){
   renderMyLog();
 }
 
-function getMyLog(){ return lsGet('cm_mylog_'+(user?.name||'')) || {}; }
+function getMyLog(){
+  const o = lsGet('cm_mylog_'+(user?.name||'')) || {};
+  // [YAMA] Kayıt sahibini görünmez bir etiketle işaretle (JSON'a ve Object.keys'e girmez)
+  try{ Object.defineProperty(o, '__owner', { value:(user?.name||''), enumerable:false, configurable:true, writable:true }); }catch(e){}
+  return o;
+}
 function saveMyLog(data){
+  if(!user) return;
+  if(data && data.__owner !== undefined && data.__owner !== user.name){
+    console.warn('saveMyLog engellendi: kayıtlar '+data.__owner+' kullanıcısına ait, aktif kullanıcı '+user.name);
+    return;
+  }
   lsSet('cm_mylog_'+user.name, data);
   if(db && user){
     db.ref('userLogs/'+user.name).set(data).catch(e=>{
@@ -2318,6 +2469,7 @@ function toggleMyLogDone(id){
     delete log[id].myStatus;
   } else {
     log[id].myStatus = 'done';
+    touchActivity(log[id]);
     log[id].myEpisode = log[id].myEpisode || '—';
   }
   saveMyLog(log);
@@ -2347,6 +2499,7 @@ function removeMyLog(id){
 }
 
 function savePersonal(){
+  if(!user) return;
   lsSet('cm_personal_'+user.name, personalLib);
   if(db && user){
     db.ref('userPersonal/'+user.name).set(personalLib).catch(e=>console.warn('savePersonal:', e.message));
@@ -2483,6 +2636,7 @@ function markMyLogDone(){
       delete log[epModalMylogId].myStatus;
     } else {
       log[epModalMylogId].myStatus = 'done';
+      touchActivity(log[epModalMylogId]);
       log[epModalMylogId].myEpisode = log[epModalMylogId].myEpisode || '—';
     }
     saveMyLog(log);
@@ -2595,13 +2749,19 @@ async function saveEpisode(){
     if(log[epModalMylogId]){
       log[epModalMylogId].myEpisode = epText;
       log[epModalMylogId].myStatus = 'watching';
+      touchActivity(log[epModalMylogId]);
       saveMyLog(log);
       renderMyLog();
     }
     closeEpModal();
     showToast(`📺 ${epText} kaydedildi!`);
   } else {
-    if(db){ await db.ref('sharedLib/'+epModalItemId+'/episode').set(epText); await db.ref('sharedLib/'+epModalItemId+'/updatedAt').set(Date.now()); }
+    if(db){
+      const am = Object.assign({}, (sharedLib[epModalItemId]||{}).actMonths||{}); am[monthKey(Date.now())] = 1;
+      await db.ref('sharedLib/'+epModalItemId+'/episode').set(epText);
+      await db.ref('sharedLib/'+epModalItemId+'/updatedAt').set(Date.now());
+      await db.ref('sharedLib/'+epModalItemId+'/actMonths').set(am);
+    }
     closeEpModal();
     showToast(`✅ En son izlenen bölüm: ${epText}`);
   }
@@ -3188,7 +3348,7 @@ async function importSingleCSV(file){
         try{
           const snap = await db.ref('userLogs/'+user.name).once('value');
           const fbCount = Object.keys(snap.val()||{}).length;
-          if(fbCount < Object.keys(log).length){
+          if(fbCount < Object.keys(log).length && log.__owner === user.name){
             await db.ref('userLogs/'+user.name).set(log);
             showToast(`✅ Firebase ile güncellendi! Partner görebilir.`);
           }
@@ -4001,7 +4161,9 @@ async function syncTitlesLegacy(){
   showToast('🌐 '+jobs.length+' kayıt güncelleniyor…');
 
   let done = 0;
+  const _owner0 = user?.name;
   for(const j of jobs.slice(0,200)){
+    if(!user || user.name !== _owner0) break;   // [YAMA]
     try{
       const kind = j.tv ? 'tv' : 'movie';
       const [tr, en] = await Promise.all([
